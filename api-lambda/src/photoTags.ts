@@ -323,6 +323,9 @@ export const LENS = {
   thypochsimera28mmf14: {
     name: "Typoch Simera 28mm f1.4",
   },
+  voigtlandercolorskopar35mmf2.5: {
+    name: "Voigtlander Color-Skopar 35mm f2.5",
+  },
   // Bronica
   bronica80mmf28zenzanonps: {
     name: "Bronica Zenzanon-PS 80mm f2.8",
