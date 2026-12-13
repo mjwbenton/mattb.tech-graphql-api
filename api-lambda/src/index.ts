@@ -15,7 +15,6 @@ import testSchema from "./testSchema";
 import dataSources from "./dataSources";
 import { combineModules } from "./GqlModule";
 import { buildSubgraphSchema } from "@apollo/subgraph";
-import lastfmSchema from "./lastfmSchema";
 import { Handler } from "aws-lambda";
 
 const server = new ApolloServer({
@@ -25,7 +24,6 @@ const server = new ApolloServer({
       githubSchema,
       spotifySchema,
       ecologiSchema,
-      lastfmSchema,
       testSchema,
     ),
   ),
