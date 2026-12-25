@@ -562,6 +562,9 @@ export const OTHER = {
   yellowfilter: {
     name: "Yellow filter",
   },
+  ir72filter: {
+    name: "IR72 filter",
+  },
   pushed1stop: {
     name: "Pushed 1 stop",
   },
