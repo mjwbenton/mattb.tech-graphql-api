@@ -130,6 +130,17 @@ export class OAuth1Strategy implements OAuthStrategy {
   }
 
   async getAccessToken(): Promise<string> {
+    return (await this.getAccessTokenAndSecret()).accessToken;
+  }
+
+  /**
+   * Flickr requires requests to be signed with the consumer secret AND the
+   * access token secret, so both are needed to call the API.
+   */
+  async getAccessTokenAndSecret(): Promise<{
+    accessToken: string;
+    accessTokenSecret: string;
+  }> {
     const { Item: item } = await DB_CLIENT.send(
       new GetCommand({
         TableName: OAUTH_TABLE,
@@ -139,13 +150,16 @@ export class OAuth1Strategy implements OAuthStrategy {
       }),
     );
 
-    if (!item?.accessToken) {
+    if (!item?.accessToken || !item?.accessTokenSecret) {
       throw new Error(
         `No access token stored for service: ${this.config.service}`,
       );
     }
 
-    return item.accessToken;
+    return {
+      accessToken: item.accessToken,
+      accessTokenSecret: item.accessTokenSecret,
+    };
   }
 
   private isValidAuthorizedQuery(

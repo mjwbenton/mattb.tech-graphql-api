@@ -26,10 +26,12 @@ function generateSignature({
   signingKey,
   url,
   params,
+  method = "POST",
 }: {
   signingKey: string;
   url: string;
   params: Record<string, string>;
+  method?: string;
 }): string {
   // Sort parameters alphabetically
   const sortedParams = Object.keys(params)
@@ -39,7 +41,7 @@ function generateSignature({
 
   // Create signature base string
   const signatureBase = [
-    "POST",
+    method.toUpperCase(),
     percentEncode(url),
     percentEncode(sortedParams),
   ].join("&");

@@ -4,7 +4,10 @@ import { Photo, PhotoSource, PhotoTag } from "./generated/graphql";
 import env from "./env";
 import { KeyValueCache } from "@apollo/utils.keyvaluecache";
 import { CAMERA, FILM, FORMAT, LENS, OTHER } from "./photoTags";
-import { getAccessToken, oauth1Utils } from "@mattb.tech/graphql-api-oauth-lib";
+import {
+  getAccessTokenAndSecret,
+  oauth1Utils,
+} from "@mattb.tech/graphql-api-oauth-lib";
 
 const USER_AGENT = "mattb.tech/1.0";
 const MAIN_USER_ID = "83914470@N00";
@@ -33,7 +36,7 @@ const WANTED_IMAGE_SIZES = new Set([
   "Large 2048",
 ]);
 
-const ACCESS_TOKEN = getAccessToken("flickr");
+const ACCESS_TOKEN_AND_SECRET = getAccessTokenAndSecret("flickr");
 
 type PhotoPage = {
   total: number;
@@ -275,10 +278,11 @@ async function callFlickr(
   params: { [key: string]: string | number },
   retryNumber: number = 0,
 ): Promise<any> {
+  const { accessToken, accessTokenSecret } = await ACCESS_TOKEN_AND_SECRET;
   const oauthParams = {
     ...oauth1Utils.createOauthBaseParams(),
     oauth_consumer_key: env.FLICKR_API_KEY,
-    oauth_token: await ACCESS_TOKEN,
+    oauth_token: accessToken,
   };
 
   const allParams = {
@@ -289,9 +293,13 @@ async function callFlickr(
   };
 
   const signature = oauth1Utils.generateSignature({
-    signingKey: oauth1Utils.createSigningKey(env.FLICKR_API_SECRET),
-    url: FLICKR_API_BASE_URL + "services/rest/",
+    signingKey: oauth1Utils.createSigningKey(
+      env.FLICKR_API_SECRET,
+      accessTokenSecret,
+    ),
+    url: FLICKR_API_BASE_URL,
     params: allParams as Record<string, string>,
+    method: "GET",
   });
 
   const authHeader = oauth1Utils.generateAuthorizationHeader({
@@ -304,7 +312,7 @@ async function callFlickr(
     .map(([key, value]) => `${key}=${value}`)
     .join("&");
 
-  const url = `${FLICKR_API_BASE_URL}services/rest/?${queryString}`;
+  const url = `${FLICKR_API_BASE_URL}?${queryString}`;
   console.log("Flickr URL", url);
 
   try {
@@ -314,8 +322,7 @@ async function callFlickr(
         "User-Agent": USER_AGENT,
       },
     });
-    console.log("Flickr result", result.data);
-    return result.data;
+    return checkFlickrResponse(url, result.data);
   } catch (err) {
     if (retryNumber < 2) {
       return callFlickr(methodName, params, retryNumber + 1);
@@ -323,6 +330,25 @@ async function callFlickr(
     console.error(`Error calling flickr url: ${url}\n${err}`);
     throw err;
   }
+}
+
+/**
+ * Flickr signals errors in the body, not the HTTP status: API errors are
+ * `{ stat: "fail", code, message }` with a 200, and OAuth failures are a
+ * plain-text `oauth_problem=...` body. Throw so callers see the real cause.
+ */
+function checkFlickrResponse(url: string, data: any): any {
+  if (typeof data !== "object" || data === null) {
+    throw new Error(
+      `Flickr returned a non-JSON response for ${url}: ${String(data).slice(0, 500)}`,
+    );
+  }
+  if (data.stat === "fail") {
+    throw new Error(
+      `Flickr API error ${data.code} for ${url}: ${data.message}`,
+    );
+  }
+  return data;
 }
 
 function buildSizesSources(sizesResponse: any): PhotoSource[] {

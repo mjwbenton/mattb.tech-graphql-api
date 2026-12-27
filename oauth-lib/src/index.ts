@@ -16,6 +16,16 @@ export async function getAccessToken(service: string): Promise<string> {
   return getStrategy(service).getAccessToken();
 }
 
+export async function getAccessTokenAndSecret(
+  service: string,
+): Promise<{ accessToken: string; accessTokenSecret: string }> {
+  const strategy = getStrategy(service);
+  if (!strategy.getAccessTokenAndSecret) {
+    throw new Error(`Service "${service}" does not use access token secrets`);
+  }
+  return strategy.getAccessTokenAndSecret();
+}
+
 function getStrategy(service: string) {
   const strategy = services[service];
   if (!strategy) {
