@@ -27,6 +27,8 @@ const FLICKR_BASE_PARAMETERS = {
   nojsoncallback: "1",
 };
 
+const EXTRAS = "url_z,url_c,url_l,url_k,tags,description";
+
 const WANTED_IMAGE_SIZES = new Set([
   "Medium",
   "Medium 640",
@@ -61,7 +63,7 @@ export class FlickrDataSource {
         photoset_id: photosetId,
         per_page: perPage,
         page: page,
-        extras: "url_z, url_c, url_l, url_k, tags, description",
+        extras: EXTRAS,
       });
       if (!photosResponse.photoset) {
         return null;
@@ -111,7 +113,7 @@ export class FlickrDataSource {
       const response = await callFlickr("flickr.photos.search", {
         user_id: MAIN_USER_ID,
         tags: tag,
-        extras: "url_z, url_c, url_l, url_k, tags, description",
+        extras: EXTRAS,
         sort: "date-posted-desc",
         per_page: perPage,
         page,
@@ -160,7 +162,7 @@ export class FlickrDataSource {
         user_id: MAIN_USER_ID,
         ...(startDate ? { min_upload_date: startDate.getTime() / 1000 } : {}),
         ...(endDate ? { max_upload_date: endDate.getTime() / 1000 } : {}),
-        extras: "url_z, url_c, url_l, url_k, tags, description",
+        extras: EXTRAS,
         per_page: perPage,
         page,
       });
@@ -202,7 +204,7 @@ export class FlickrDataSource {
     return doAndCache(this.cache, cacheKey, async () => {
       const response = await callFlickr("flickr.people.getPhotos", {
         user_id: MAIN_USER_ID,
-        extras: "url_z,url_c,url_l,url_k,tags,description",
+        extras: EXTRAS,
         per_page: perPage,
         page,
       });
