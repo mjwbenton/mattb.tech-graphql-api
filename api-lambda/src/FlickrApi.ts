@@ -202,7 +202,7 @@ export class FlickrDataSource {
     return doAndCache(this.cache, cacheKey, async () => {
       const response = await callFlickr("flickr.people.getPhotos", {
         user_id: MAIN_USER_ID,
-        extras: "url_z,%20url_c,%20url_l,%20url_k,%20tags,%20description",
+        extras: "url_z,url_c,url_l,url_k,tags,description",
         per_page: perPage,
         page,
       });
